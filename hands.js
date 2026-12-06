@@ -16,13 +16,10 @@ async function loadDetector() {
 
 function drawPoints(canvas, context, hands) {
   context.clearRect(0, 0, canvas.width, canvas.height);
-  const aspectRatio = canvas.width / canvas.height;
-
-  for (const hand of hands) {
-    const pinching = isPinching(hand, aspectRatio);
+  for (const { points, pinching } of hands) {
     const radius = pinching ? 6 : 4;
     context.fillStyle = pinching ? "#ffd166" : "#56fcff";
-    for (const point of hand) {
+    for (const point of points) {
       const x = point.x * canvas.width;
       const y = point.y * canvas.height;
       context.beginPath();
@@ -32,7 +29,7 @@ function drawPoints(canvas, context, hands) {
   }
 }
 
-export async function startHandTracking(video, canvas, onError) {
+export async function startHandTracking(video, canvas, onPinch, onError) {
   const context = canvas.getContext("2d");
   const detector = await loadDetector();
 
@@ -46,7 +43,14 @@ export async function startHandTracking(video, canvas, onError) {
       }
 
       const result = detector.detectForVideo(video, time);
-      drawPoints(canvas, context, result.landmarks);
+      const aspectRatio = canvas.width / canvas.height;
+      const hands = result.landmarks.map((points) => ({
+        points,
+        pinching: isPinching(points, aspectRatio),
+      }));
+
+      onPinch(!document.hidden && hands.some((hand) => hand.pinching));
+      drawPoints(canvas, context, hands);
       frameId = video.requestVideoFrameCallback(analyzeFrame);
     } catch (error) {
       console.error(error);

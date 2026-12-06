@@ -1,3 +1,4 @@
+import { startAudio, setPlaying } from "./audio.js";
 import { startHandTracking } from "./hands.js";
 
 const cameraButton = document.querySelector("#camera-button");
@@ -8,6 +9,7 @@ const handOverlay = document.querySelector("#hand-overlay");
 let stopHandTracking;
 
 function stopCamera() {
+  setPlaying(false);
   stopHandTracking?.();
   stopHandTracking = undefined;
   cameraPreview.srcObject?.getTracks().forEach((track) => track.stop());
@@ -29,19 +31,29 @@ cameraButton.addEventListener("click", async () => {
   }
 
   cameraButton.disabled = true;
-  cameraStatus.textContent = "En attente de l’autorisation du navigateur…";
-
-  let errorMessage = "Caméra indisponible. Vérifie qu’elle est connectée, puis réessaie.";
+  let errorMessage = "Le navigateur n’a pas pu démarrer le son.";
   try {
+    await startAudio();
+
+    cameraStatus.textContent = "En attente de l’autorisation du navigateur…";
+    errorMessage = "Caméra indisponible. Vérifie qu’elle est connectée, puis réessaie.";
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
     cameraPreview.srcObject = stream;
     await cameraPreview.play();
     cameraPreview.hidden = false;
     cameraStatus.textContent = "Chargement de MediaPipe…";
     errorMessage = "MediaPipe n’a pas pu se charger. Vérifie ta connexion, puis réessaie.";
-    stopHandTracking = await startHandTracking(cameraPreview, handOverlay, () => {
+    stopHandTracking = await startHandTracking(cameraPreview, handOverlay, setPlaying, () => {
       stopCamera();
       cameraStatus.textContent = "Le suivi s’est arrêté. Réactive la caméra pour réessayer.";
+    });
+    const [videoTrack] = stream.getVideoTracks();
+    if (videoTrack.readyState === "ended") {
+      stopCamera();
+      return;
+    }
+    videoTrack.addEventListener("ended", () => {
+      if (cameraPreview.srcObject === stream) stopCamera();
     });
     cameraButton.textContent = "Arrêter la caméra";
     cameraStatus.textContent = "Place tes mains devant la caméra.";
@@ -53,4 +65,8 @@ cameraButton.addEventListener("click", async () => {
   } finally {
     cameraButton.disabled = false;
   }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) setPlaying(false);
 });

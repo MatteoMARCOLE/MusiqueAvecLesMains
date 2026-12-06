@@ -1,0 +1,22 @@
+.camera-view {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+}
+
+#camera-preview,
+#hand-overlay {
+  width: 100%;
+  transform: scaleX(-1);
+}
+
+#camera-preview:not([hidden]) {
+  display: block;
+}
+
+#hand-overlay {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}

@@ -44,12 +44,18 @@ export async function startHandTracking(video, canvas, onPinch, onError) {
 
       const result = detector.detectForVideo(video, time);
       const aspectRatio = canvas.width / canvas.height;
-      const hands = result.landmarks.map((points) => ({
+      const hands = result.landmarks.map((points, index) => ({
+        side: result.handednesses[index]?.[0]?.categoryName,
         points,
         pinching: isPinching(points, aspectRatio),
       }));
 
-      onPinch(!document.hidden && hands.some((hand) => hand.pinching));
+      // Le détecteur reçoit la vidéo brute ; le miroir est seulement visuel (CSS).
+      for (const side of ["Left", "Right"]) {
+        onPinch(side, !document.hidden && hands.some((hand) => (
+          hand.side === side && hand.pinching
+        )));
+      }
       drawPoints(canvas, context, hands);
       frameId = video.requestVideoFrameCallback(analyzeFrame);
     } catch (error) {

@@ -1,4 +1,4 @@
-import { startAudio, setPlaying } from "./audio.js";
+import { startAudio, setPlaying, stopAllSounds } from "./audio.js";
 import { startHandTracking } from "./hands.js";
 
 const cameraButton = document.querySelector("#camera-button");
@@ -9,7 +9,7 @@ const handOverlay = document.querySelector("#hand-overlay");
 let stopHandTracking;
 
 function stopCamera() {
-  setPlaying(false);
+  stopAllSounds();
   stopHandTracking?.();
   stopHandTracking = undefined;
   cameraPreview.srcObject?.getTracks().forEach((track) => track.stop());
@@ -68,5 +68,5 @@ cameraButton.addEventListener("click", async () => {
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) setPlaying(false);
+  if (document.hidden) stopAllSounds();
 });

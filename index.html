@@ -8,18 +8,43 @@
   <script type="module" src="camera.js"></script>
 </head>
 <body>
-  <h1>Orchestre gestuel</h1>
-
-  <section aria-labelledby="camera-title">
-    <h2 id="camera-title">Caméra</h2>
-    <button id="camera-button" type="button">Activer la caméra</button>
+  <header>
+    <h1>Orchestre gestuel</h1>
+    <button id="camera-button" class="principal" type="button">Activer la caméra</button>
     <p id="camera-status" role="status">Caméra à l’arrêt.</p>
-    <p>Pince le pouce et l’index pour jouer un La. Relâche les doigts pour couper le son.</p>
-    <div class="camera-view">
-      <video id="camera-preview" autoplay muted playsinline hidden
-             aria-label="Aperçu de la caméra en miroir"></video>
-      <canvas id="hand-overlay" aria-hidden="true"></canvas>
-    </div>
-  </section>
+  </header>
+
+  <main>
+    <figure aria-labelledby="camera-caption">
+      <div class="camera-view">
+        <p class="camera-placeholder">Active la caméra pour voir tes mains.</p>
+        <video id="camera-preview" autoplay muted playsinline hidden
+               aria-label="Aperçu de la caméra en miroir"></video>
+        <canvas id="hand-overlay" aria-hidden="true"></canvas>
+      </div>
+      <figcaption id="camera-caption">Caméra en miroir · Les points suivent les mains.</figcaption>
+    </figure>
+
+    <aside aria-label="Instructions et son">
+      <h2>Comment jouer</h2>
+      <ul>
+        <li><b>Activer la caméra</b> et autoriser son accès dans le navigateur.</li>
+        <li><b>Pincer</b> le pouce contre l’index pour jouer un La.</li>
+        <li><b>Relâcher</b> les doigts ou sortir les mains du champ pour arrêter le son.</li>
+      </ul>
+
+      <h2>Repères visuels</h2>
+      <ul class="legende">
+        <li><span class="pastille repos">Bleu</span> Main au repos</li>
+        <li><span class="pastille pincement">Jaune</span> Pincement détecté</li>
+      </ul>
+
+      <h2>Son actuel</h2>
+      <dl class="mesures">
+        <dt>Note</dt><dd>La · 440 Hz</dd>
+        <dt>Sonorité</dt><dd>Sinus</dd>
+      </dl>
+    </aside>
+  </main>
 </body>
 </html>

@@ -28,7 +28,15 @@ export function setPlaying(nextPlaying) {
   const targetVolume = nextPlaying ? 0.1 : 0;
   const duration = nextPlaying ? 0.025 : 0.075;
 
-  volume.gain.cancelAndHoldAtTime(time);
+  if (typeof volume.gain.cancelAndHoldAtTime === "function") {
+    volume.gain.cancelAndHoldAtTime(time);
+  } else {
+    // Certains navigateurs ne supportent pas la méthode ci-dessus (ex: Firefox)
+    // Solution : d'autres appels si la 1ère méthode n'est pas reconnue.
+    const currentVolume = volume.gain.value;
+    volume.gain.cancelScheduledValues(time);
+    volume.gain.setValueAtTime(currentVolume, time);
+  }
   volume.gain.linearRampToValueAtTime(targetVolume, time + duration);
   playing = nextPlaying;
 }

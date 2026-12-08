@@ -1,4 +1,4 @@
-import { isPinching } from "./gestures.js";
+import { getPinchRatio, isPinching } from "./gestures.js";
 
 const MEDIAPIPE_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
 const HAND_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
@@ -26,6 +26,25 @@ function drawPoints(canvas, context, hands) {
       context.arc(x, y, radius, 0, 2 * Math.PI);
       context.fill();
     }
+
+    const ratio = getPinchRatio(points, canvas.width / canvas.height);
+    const x = (points[0].x + points[9].x) / 2 * canvas.width;
+    const y = (points[0].y + points[9].y) / 2 * canvas.height;
+    const fontSize = Math.max(16, canvas.width * 0.035);
+    context.save();
+    context.translate(x, y);
+    // Compense le miroir CSS pour garder le texte lisible sur la paume.
+    context.scale(-1, 1);
+    context.font = `bold ${fontSize}px system-ui, sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const label = ratio === undefined ? "—" : ratio.toFixed(2).replace(".", ",");
+    const labelWidth = context.measureText(label).width + 12;
+    context.fillStyle = "rgb(0 0 0 / 70%)";
+    context.fillRect(-labelWidth / 2, -fontSize * 0.7, labelWidth, fontSize * 1.4);
+    context.fillStyle = "white";
+    context.fillText(label, 0, 0);
+    context.restore();
   }
 }
 
@@ -39,6 +58,7 @@ function noteFromHeight(points) {
 export async function startHandTracking(video, canvas, onPinch, onError) {
   const context = canvas.getContext("2d");
   const detector = await loadDetector();
+  const pinchingBySide = { Left: false, Right: false };
 
   let frameId = video.requestVideoFrameCallback(analyzeFrame);
 
@@ -54,14 +74,15 @@ export async function startHandTracking(video, canvas, onPinch, onError) {
       const hands = result.landmarks.map((points, index) => ({
         side: result.handednesses[index]?.[0]?.categoryName,
         points,
-        pinching: isPinching(points, aspectRatio),
+        pinching: isPinching(points, aspectRatio, pinchingBySide[result.handednesses[index]?.[0]?.categoryName]),
       }));
 
       // Le détecteur reçoit la vidéo brute ; le miroir est seulement visuel (CSS).
       for (const side of ["Left", "Right"]) {
         const hand = hands.find((hand) => hand.side === side);
+        pinchingBySide[side] = !document.hidden && Boolean(hand?.pinching);
         const noteIndex = hand ? noteFromHeight(hand.points) : undefined;
-        onPinch(side, !document.hidden && Boolean(hand?.pinching), noteIndex);
+        onPinch(side, pinchingBySide[side], noteIndex);
       }
       drawPoints(canvas, context, hands);
       frameId = video.requestVideoFrameCallback(analyzeFrame);

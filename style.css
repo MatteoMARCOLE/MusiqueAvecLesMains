@@ -1,9 +1,85 @@
-.camera-view {
-  position: relative;
-  width: 100%;
-  max-width: 640px;
+/* Feuille de style de l’orchestre gestuel */
+:root {
+  --fond: #f6f5f2;
+  --texte: #1d1d1f;
+  --accent: #7a2e8e;
+  --discret: #6b6b70;
+  --cadre: #d8d6d0;
 }
 
+* { box-sizing: border-box; }
+
+/* L'attribut hidden doit l'emporter sur les display définis plus bas */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.45;
+}
+
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--cadre);
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+button.principal { background: var(--accent); color: white; border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---- Mise en page de l’orchestre ---- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cadre);
+  background: white;
+}
+header h1 { font-size: 1.3rem; margin: 0 12px 0 0; }
+#camera-status { margin: 0; color: var(--discret); font-size: .9rem; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 20px;
+  padding: 20px;
+  align-items: start;
+}
+figure { margin: 0; min-width: 0; }
+figcaption {
+  font-size: .85rem;
+  color: var(--discret);
+  margin-top: 4px;
+}
+
+/* ---- Caméra et points de la main ---- */
+.camera-view {
+  position: relative;
+  width: 70%;
+  background: #111;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.camera-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  padding: 24px;
+  color: #d8d6d0;
+  text-align: center;
+}
+.camera-view:has(#camera-preview:not([hidden])) .camera-placeholder { display: none; }
+
+/* Vidéo et points partagent le même effet miroir et les mêmes dimensions. */
 #camera-preview,
 #hand-overlay {
   width: 100%;
@@ -19,4 +95,52 @@
   inset: 0;
   height: 100%;
   pointer-events: none;
+}
+
+/* ---- Instructions et mesures ---- */
+aside {
+  background: white;
+  border: 1px solid var(--cadre);
+  border-radius: 10px;
+  padding: 4px 16px 16px;
+}
+aside h2 { font-size: 1rem; margin: 16px 0 6px; }
+aside ul { padding-left: 18px; margin: 0; }
+.mesures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: .9rem;
+}
+.mesures dt { color: var(--discret); }
+.mesures dd {
+  margin: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+aside .legende {
+  list-style: none;
+  padding: 0;
+  font-size: .9rem;
+}
+.legende li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.pastille {
+  display: inline-block;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.pastille.repos { background: #56fcff; }
+.pastille.pincement { background: #ffd166; }
+.aide { font-size: .82rem; color: var(--discret); }
+.aide:last-child { margin-bottom: 0; }
+
+/* ---- Adaptation aux petits écrans ---- */
+@media (max-width: 1000px) {
+  main { grid-template-columns: 1fr; }
 }

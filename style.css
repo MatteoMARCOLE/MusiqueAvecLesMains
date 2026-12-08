@@ -60,6 +60,52 @@ figcaption {
 }
 
 /* ---- Caméra et points de la main ---- */
+.note-indicators {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+#left-notes {
+  left: 0;
+  background: linear-gradient(to bottom, rgb(100 190 255 / 65%), rgb(5 20 90 / 85%));
+}
+#right-notes {
+  right: 0;
+  background: linear-gradient(to bottom, rgb(255 140 140 / 65%), rgb(90 5 15 / 85%));
+}
+.camera-view:has(#camera-preview[hidden]) .note-indicators { display: none; }
+
+.note-indicators li {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: transparent;
+  color: white;
+  text-shadow: 0 1px 3px #000;
+  font-size: clamp(.6rem, 1.5vw, .85rem);
+  line-height: 1;
+}
+
+.note-indicators li.is-playing {
+  background: rgb(255 209 102 / 60%);
+  border-color: #ffd166;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #fff3bd, 0 0 12px rgb(255 209 102 / 80%);
+  position: relative;
+  z-index: 1;
+}
+
 .camera-view {
   position: relative;
   width: 70%;
@@ -135,8 +181,9 @@ aside .legende {
   border-radius: 999px;
   font-weight: 600;
 }
-.pastille.repos { background: #56fcff; }
-.pastille.pincement { background: #ffd166; }
+.pastille.repos { background: #5aeb91; }
+.pastille.pincement-gauche { background: #469dff; }
+.pastille.pincement-droite { background: #ff5252; }
 .aide { font-size: .82rem; color: var(--discret); }
 .aide:last-child { margin-bottom: 0; }
 

@@ -16,9 +16,9 @@ async function loadDetector() {
 
 function drawPoints(canvas, context, hands) {
   context.clearRect(0, 0, canvas.width, canvas.height);
-  for (const { points, pinching } of hands) {
+  for (const { points, pinching, side } of hands) {
     const radius = pinching ? 6 : 4;
-    context.fillStyle = pinching ? "#ffd166" : "#56fcff";
+    context.fillStyle = pinching ? (side === "Left" ? "#469dff" : "#ff5252") : "#5aeb91";
     for (const point of points) {
       const x = point.x * canvas.width;
       const y = point.y * canvas.height;

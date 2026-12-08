@@ -1,4 +1,4 @@
-import { startAudio, setPlaying, setNote, stopAllSounds } from "./audio.js";
+import { NOTES, startAudio, setPlaying, setNote, stopAllSounds } from "./audio.js";
 import { startHandTracking } from "./hands.js";
 
 const cameraButton = document.querySelector("#camera-button");
@@ -12,9 +12,32 @@ const handStatus = {
   Right: document.querySelector("#right-frequency"),
 };
 
+const noteIndicators = {};
+for (const [side, selector] of [["Left", "#left-notes"], ["Right", "#right-notes"]]) {
+  const list = document.querySelector(selector);
+  noteIndicators[side] = NOTES.map((note) => {
+    const indicator = document.createElement("li");
+    indicator.textContent = note.nom;
+    indicator.title = `${note.freq / (side === "Left" ? 2 : 1)} Hz`;
+    return indicator;
+  });
+  list.append(...[...noteIndicators[side]].reverse());
+}
+
+function highlightNote(side, noteIndex) {
+  noteIndicators[side].forEach((indicator, index) => {
+    const playing = index === noteIndex;
+    indicator.classList.toggle("is-playing", playing);
+    if (playing) indicator.setAttribute("aria-current", "true");
+    else indicator.removeAttribute("aria-current");
+  });
+}
+
 function resetHandStatus() {
   handStatus.Left.textContent = "Silence";
   handStatus.Right.textContent = "Silence";
+  highlightNote("Left", undefined);
+  highlightNote("Right", undefined);
 }
 
 function stopCamera() {
@@ -56,6 +79,7 @@ cameraButton.addEventListener("click", async () => {
     stopHandTracking = await startHandTracking(cameraPreview, handOverlay, (side, playing, noteIndex) => {
       const frequency = setNote(side, noteIndex);
       setPlaying(side, playing);
+      highlightNote(side, playing && frequency !== undefined ? noteIndex : undefined);
       const text = playing && frequency !== undefined ? `${frequency} Hz` : "Silence";
       if (handStatus[side].textContent !== text) handStatus[side].textContent = text;
     }, () => {

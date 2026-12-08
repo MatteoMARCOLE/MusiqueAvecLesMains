@@ -21,6 +21,8 @@
         <video id="camera-preview" autoplay muted playsinline hidden
                aria-label="Aperçu de la caméra en miroir"></video>
         <canvas id="hand-overlay" aria-hidden="true"></canvas>
+        <ol id="left-notes" class="note-indicators" aria-label="Notes de la main gauche"></ol>
+        <ol id="right-notes" class="note-indicators" aria-label="Notes de la main droite"></ol>
       </div>
     </figure>
 
@@ -29,14 +31,15 @@
       <ul>
         <li><b>Activer la caméra</b> et autoriser son accès dans le navigateur.</li>
         <li><b>Pincer</b> le pouce contre l’index pour jouer une note.</li>
-        <li><b>Monter ou descendre la main</b> pour jouer plus aigu ou plus grave : Do, Ré, Mi, Fa, Sol, La, Si, Do.</li>
+        <li><b>Monter ou descendre la main</b> pour jouer plus aigu ou plus grave.</li>
         <li><b>Relâcher</b> les doigts ou sortir les mains du champ pour arrêter l’instrument de cette main.</li>
       </ul>
 
       <h2>Repères visuels</h2>
       <ul class="legende">
-        <li><span class="pastille repos">Bleu</span> Main au repos</li>
-        <li><span class="pastille pincement">Jaune</span> Pincement détecté</li>
+        <li><span class="pastille repos">Vert</span> Main au repos</li>
+        <li><span class="pastille pincement-gauche">Bleu</span> Main gauche qui pince</li>
+        <li><span class="pastille pincement-droite">Rouge</span> Main droite qui pince</li>
       </ul>
 
       <h2>Instruments</h2>

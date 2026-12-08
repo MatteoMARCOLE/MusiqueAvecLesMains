@@ -1,6 +1,6 @@
 let audioContext;
 // Même gamme que TP_Synthe
-const NOTES = [
+export const NOTES = [
   { nom: 'do',  freq: 261.63 },
   { nom: 'ré',  freq: 293.66 },
   { nom: 'mi',  freq: 329.63 },

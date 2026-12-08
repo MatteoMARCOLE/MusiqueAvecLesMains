@@ -3,6 +3,9 @@ import { getPinchRatio, isPinching } from "./gestures.js";
 const MEDIAPIPE_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
 const HAND_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
+const NOTE_COUNT = 8;
+const NOTE_MARGIN = 0.02;
+
 async function loadDetector() {
   const { FilesetResolver, HandLandmarker } = await import(MEDIAPIPE_URL + "/vision_bundle.mjs");
   const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_URL + "/wasm");
@@ -49,16 +52,25 @@ function drawPoints(canvas, context, hands) {
 }
 
 // Mesure de position séparée de la boucle, comme dans TP_Gestes.
-function noteFromHeight(points) {
-  const height = (points[0].y + points[9].y) / 2;
-  const band = Math.floor((1 - height) * 8);
-  return Math.max(0, Math.min(7, band));
+function noteFromHeight(points, previousNote) {
+  const height = 1 - (points[0].y + points[9].y) / 2;
+
+  if (previousNote !== undefined) {
+    // Conserve la note tant que la paume reste dans sa bande élargie.
+    const lowerLimit = previousNote / NOTE_COUNT - NOTE_MARGIN;
+    const upperLimit = (previousNote + 1) / NOTE_COUNT + NOTE_MARGIN;
+    if (height >= lowerLimit && height <= upperLimit) return previousNote;
+  }
+
+  const band = Math.floor(height * NOTE_COUNT);
+  return Math.max(0, Math.min(NOTE_COUNT - 1, band));
 }
 
 export async function startHandTracking(video, canvas, onPinch, onError) {
   const context = canvas.getContext("2d");
   const detector = await loadDetector();
   const pinchingBySide = { Left: false, Right: false };
+  const noteBySide = { Left: undefined, Right: undefined };
 
   let frameId = video.requestVideoFrameCallback(analyzeFrame);
 
@@ -81,8 +93,8 @@ export async function startHandTracking(video, canvas, onPinch, onError) {
       for (const side of ["Left", "Right"]) {
         const hand = hands.find((hand) => hand.side === side);
         pinchingBySide[side] = !document.hidden && Boolean(hand?.pinching);
-        const noteIndex = hand ? noteFromHeight(hand.points) : undefined;
-        onPinch(side, pinchingBySide[side], noteIndex);
+        noteBySide[side] = hand ? noteFromHeight(hand.points, noteBySide[side]) : undefined;
+        onPinch(side, pinchingBySide[side], noteBySide[side]);
       }
       drawPoints(canvas, context, hands);
       frameId = video.requestVideoFrameCallback(analyzeFrame);

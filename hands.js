@@ -29,6 +29,13 @@ function drawPoints(canvas, context, hands) {
   }
 }
 
+// Mesure de position séparée de la boucle, comme dans TP_Gestes.
+function noteFromHeight(points) {
+  const height = (points[0].y + points[9].y) / 2;
+  const band = Math.floor((1 - height) * 8);
+  return Math.max(0, Math.min(7, band));
+}
+
 export async function startHandTracking(video, canvas, onPinch, onError) {
   const context = canvas.getContext("2d");
   const detector = await loadDetector();
@@ -52,9 +59,9 @@ export async function startHandTracking(video, canvas, onPinch, onError) {
 
       // Le détecteur reçoit la vidéo brute ; le miroir est seulement visuel (CSS).
       for (const side of ["Left", "Right"]) {
-        onPinch(side, !document.hidden && hands.some((hand) => (
-          hand.side === side && hand.pinching
-        )));
+        const hand = hands.find((hand) => hand.side === side);
+        const noteIndex = hand ? noteFromHeight(hand.points) : undefined;
+        onPinch(side, !document.hidden && Boolean(hand?.pinching), noteIndex);
       }
       drawPoints(canvas, context, hands);
       frameId = video.requestVideoFrameCallback(analyzeFrame);

@@ -4,6 +4,7 @@ import { startHandTracking } from "./hands.js";
 const cameraButton = document.querySelector("#camera-button");
 const cameraPreview = document.querySelector("#camera-preview");
 const cameraStatus = document.querySelector("#camera-status");
+const fpsCounter = document.querySelector("#fps-counter");
 
 const handOverlay = document.querySelector("#hand-overlay");
 let stopHandTracking;
@@ -50,6 +51,7 @@ function stopCamera() {
   cameraPreview.hidden = true;
   cameraButton.textContent = "Activer la caméra";
   cameraStatus.textContent = "Caméra à l’arrêt.";
+  fpsCounter.textContent = "— images/s";
 }
 
 cameraButton.addEventListener("click", async () => {
@@ -85,6 +87,8 @@ cameraButton.addEventListener("click", async () => {
     }, () => {
       stopCamera();
       cameraStatus.textContent = "Le suivi s’est arrêté. Réactive la caméra pour réessayer.";
+    }, (fps) => {
+      fpsCounter.textContent = fps + " images/s";
     });
     const [videoTrack] = stream.getVideoTracks();
     if (videoTrack.readyState === "ended") {

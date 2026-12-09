@@ -151,6 +151,7 @@ aside {
   padding: 4px 16px 16px;
 }
 aside h2 { font-size: 1rem; margin: 16px 0 6px; }
+#fps-counter { margin: 0; color: var(--discret); font-size: .9rem; font-variant-numeric: tabular-nums; }
 aside ul { padding-left: 18px; margin: 0; }
 .mesures {
   display: grid;

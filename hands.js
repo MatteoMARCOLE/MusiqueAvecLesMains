@@ -66,12 +66,14 @@ function noteFromHeight(points, previousNote) {
   return Math.max(0, Math.min(NOTE_COUNT - 1, band));
 }
 
-export async function startHandTracking(video, canvas, onPinch, onError) {
+export async function startHandTracking(video, canvas, onPinch, onError, onFps) {
   const context = canvas.getContext("2d");
   const detector = await loadDetector();
   const pinchingBySide = { Left: false, Right: false };
   const noteBySide = { Left: undefined, Right: undefined };
 
+  let fpsStart = performance.now();
+  let frameCount = 0;
   let frameId = video.requestVideoFrameCallback(analyzeFrame);
 
   function analyzeFrame(time) {
@@ -97,6 +99,15 @@ export async function startHandTracking(video, canvas, onPinch, onError) {
         onPinch(side, pinchingBySide[side], noteBySide[side]);
       }
       drawPoints(canvas, context, hands);
+
+      frameCount += 1;
+      const elapsed = time - fpsStart;
+      if (elapsed >= 1000) {
+        onFps(Math.round(frameCount * 1000 / elapsed));
+        fpsStart = time;
+        frameCount = 0;
+      }
+
       frameId = video.requestVideoFrameCallback(analyzeFrame);
     } catch (error) {
       console.error(error);

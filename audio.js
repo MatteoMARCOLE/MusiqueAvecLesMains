@@ -11,7 +11,7 @@ export const NOTES = [
   { nom: 'do',  freq: 523.25 },
 ];
 const instruments = {
-  Left: { type: "triangle", frequency: NOTES[0].freq / 2, playing: false },
+  Left: { type: "sawtooth", frequency: NOTES[0].freq / 2, playing: false },
   Right: { type: "sine", frequency: NOTES[0].freq, playing: false },
 };
 

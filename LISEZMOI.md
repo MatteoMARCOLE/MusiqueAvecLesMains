@@ -5,9 +5,9 @@
 ## Lancement
 
 Depuis le dossier du projet, lancer `npx serve .`, puis ouvrir
-<http://localhost:3000>. Cliquer sur **Activer la caméra** et autoriser son accès.
-Une webcam, un navigateur récent et une connexion Internet (chargement de MediaPipe)
-sont nécessaires. Aucune dépendance à installer.
+<http://localhost:3000> dans Chrome ou Edge. Cliquer sur **Activer la caméra** et autoriser son accès.
+Une webcam et une connexion Internet (chargement de MediaPipe)
+sont nécessaires.
 
 ## Gestes reconnus
 
